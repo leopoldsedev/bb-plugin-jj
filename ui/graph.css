@@ -1,0 +1,386 @@
+.jjg-panel {
+  --jjg-conflict: light-dark(#dc2626, #f87171);
+  --jjg-divergent: light-dark(#b45309, #fbbf24);
+  --jjg-empty: light-dark(#15803d, #4ade80);
+  --jjg-workspace-bg: light-dark(#dbeafe, #1e3a8a);
+  --jjg-workspace-fg: light-dark(#1e40af, #bfdbfe);
+  --jjg-current-bg: light-dark(#2563eb, #3b82f6);
+  --jjg-bookmark-bg: light-dark(#ede9fe, #3b0764);
+  --jjg-bookmark-fg: light-dark(#6d28d9, #ddd6fe);
+  --jjg-tag-bg: light-dark(#fef3c7, #451a03);
+  --jjg-tag-fg: light-dark(#92400e, #fde68a);
+  --jjg-change-prefix: light-dark(#c026d3, #e879f9);
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+.jjg-toolbar {
+  height: 38px;
+  flex: 0 0 38px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 10px;
+  border-bottom: 1px solid var(--border);
+  min-width: 0;
+}
+
+.jjg-title {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.jjg-command {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+}
+
+.jjg-icon-button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--muted-foreground);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.jjg-icon-button:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+
+.jjg-icon-button svg {
+  width: 15px;
+  height: 15px;
+}
+
+.jjg-spin {
+  animation: jjg-spin 1s linear infinite;
+}
+
+@keyframes jjg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.jjg-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.jjg-row {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  padding-right: 10px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 40px;
+}
+
+.jjg-row:hover {
+  background: color-mix(in oklab, var(--accent) 40%, transparent);
+}
+
+.jjg-id-button {
+  flex: 0 0 auto;
+  margin: 0 -3px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  line-height: 18px;
+  cursor: copy;
+}
+
+.jjg-id-button:hover,
+.jjg-id-button:focus-visible {
+  background: var(--accent);
+  outline: none;
+}
+
+.jjg-description-button {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.jjg-description-button:hover,
+.jjg-description-button:focus-visible {
+  text-decoration: underline;
+  outline: none;
+}
+
+.jjg-row-current {
+  background: color-mix(in oklab, var(--jjg-current-bg) 8%, transparent);
+}
+
+.jjg-graph {
+  flex: 0 0 auto;
+  display: block;
+}
+
+.jjg-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 2px;
+}
+
+.jjg-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.jjg-change {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  flex: 0 0 auto;
+}
+
+.jjg-change-prefix {
+  color: var(--jjg-change-prefix);
+  font-weight: 650;
+}
+
+.jjg-change-rest {
+  color: var(--muted-foreground);
+}
+
+.jjg-toolbar .jjg-commit-id {
+  margin-left: auto;
+}
+
+.jjg-author {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+
+.jjg-commit-id {
+  flex: 0 0 auto;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  color: var(--muted-foreground);
+}
+
+.jjg-pill {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  line-height: 16px;
+  font-weight: 550;
+}
+
+.jjg-pill:hover {
+  flex-shrink: 0;
+  max-width: none;
+}
+
+.jjg-workspace {
+  flex-shrink: 0;
+  background: var(--jjg-workspace-bg);
+  color: var(--jjg-workspace-fg);
+}
+
+.jjg-workspace.jjg-current {
+  background: var(--jjg-current-bg);
+  color: #ffffff;
+}
+
+.jjg-thread {
+  flex: 0 2 auto;
+  min-width: 34px;
+  max-width: 220px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.jjg-thread:hover {
+  flex-shrink: 0;
+  max-width: none;
+}
+
+.jjg-thread > *,
+.jjg-thread p {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.jjg-thread a {
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 14px;
+  vertical-align: middle;
+}
+
+.jjg-bookmark {
+  background: var(--jjg-bookmark-bg);
+  color: var(--jjg-bookmark-fg);
+}
+
+.jjg-tag {
+  background: var(--jjg-tag-bg);
+  color: var(--jjg-tag-fg);
+}
+
+.jjg-remote {
+  border: 1px solid var(--border);
+  color: var(--muted-foreground);
+  line-height: 14px;
+}
+
+.jjg-remote.jjg-tag-remote {
+  color: var(--jjg-tag-fg);
+}
+
+.jjg-track {
+  margin-left: 3px;
+  opacity: 0.8;
+}
+
+.jjg-flag {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  color: var(--muted-foreground);
+}
+
+.jjg-flag-conflict {
+  color: var(--jjg-conflict);
+  font-weight: 600;
+}
+
+.jjg-flag-divergent {
+  color: var(--jjg-divergent);
+  font-weight: 600;
+}
+
+.jjg-change + .jjg-flag-divergent {
+  margin-left: -4px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+}
+
+.jjg-flag-empty {
+  color: var(--jjg-empty);
+  font-size: 11px;
+}
+
+.jjg-description {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jjg-meta {
+  flex: 0 0 auto;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+
+.jjg-muted {
+  color: var(--muted-foreground);
+}
+
+.jjg-italic {
+  font-style: italic;
+}
+
+.jjg-empty {
+  padding: 12px;
+  color: var(--muted-foreground);
+}
+
+.jjg-error {
+  margin: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--jjg-conflict);
+  background: color-mix(in oklab, var(--jjg-conflict) 10%, transparent);
+  white-space: pre-wrap;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+}
+
+.jjg-diff-header {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jjg-full-description {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.jjg-file {
+  border-bottom: 1px solid var(--border);
+}
+
+.jjg-file-summary {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px 12px;
+  background: var(--background);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.jjg-file-path {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
