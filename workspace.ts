@@ -442,7 +442,12 @@ export async function prepareRemoval(args: {
   signal?: AbortSignal;
 }): Promise<RestoreTarget | null> {
   if (await exists(path.join(args.path, ".jj"))) {
-    return targetFromState(await snapshotState(args.jjPath, args.path, args.signal));
+    try {
+      return targetFromState(await snapshotState(args.jjPath, args.path, args.signal));
+    } catch (error) {
+      if (isNoSuchWorkspaceError(error)) return null;
+      throw error;
+    }
   }
   if (args.repoPath === null || !(await exists(args.repoPath))) return null;
   try {

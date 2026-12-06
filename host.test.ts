@@ -281,6 +281,18 @@ describe("removal", () => {
     expect(prepared).toEqual({ status: "ready", target: { kind: "new", parents: [parent] } });
   });
 
+  it("has nothing to record when a failed removal already forgot the workspace", async () => {
+    const created = await create();
+    jj(sandbox.repo, "workspace", "forget", "bb-thr_a");
+    const prepared = await harness.experimental_call("prepareRemoval", {
+      jjPath: null,
+      path: created.path,
+      workspaceName: "bb-thr_a",
+      repoPath: sandbox.repo,
+    });
+    expect(prepared).toEqual({ status: "ready", target: null });
+  });
+
   it("forgets the workspace and deletes its directory", async () => {
     const created = await create();
     const result = await harness.experimental_call("remove", {

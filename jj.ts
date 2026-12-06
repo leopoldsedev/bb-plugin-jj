@@ -156,7 +156,10 @@ export function isMissingRevisionError(error: unknown): boolean {
 }
 
 export function isNoSuchWorkspaceError(error: unknown): boolean {
-  return error instanceof JjError && /no such workspace/i.test(error.stderr || error.message);
+  return (
+    error instanceof JjError &&
+    /no such workspace|doesn't have a working-copy commit/i.test(error.stderr || error.message)
+  );
 }
 
 export async function realpathOrResolved(value: string): Promise<string> {
