@@ -375,6 +375,9 @@ export type TargetScope = z.infer<typeof targetScopeSchema>;
 
 const unavailableSchema = z.object({ kind: z.literal("unavailable"), message: z.string() }).strict();
 
+export const checkoutOwnerSchema = z.object({ environmentId: z.string(), label: z.string() }).strict();
+export type CheckoutOwner = z.infer<typeof checkoutOwnerSchema>;
+
 export const environmentStatusSchema = z.union([jjStatusSchema, unavailableSchema]);
 export type EnvironmentStatus = z.infer<typeof environmentStatusSchema>;
 
@@ -424,7 +427,12 @@ export const rpcContract = defineRpcContract({
     input: z.object({ projectId: idSchema, hostId: idSchema.nullable() }).strict(),
     output: z.discriminatedUnion("status", [
       z
-        .object({ status: z.literal("ready"), workingCopy: changeSummarySchema, busy: z.boolean() })
+        .object({
+          status: z.literal("ready"),
+          workingCopy: changeSummarySchema,
+          busy: z.boolean(),
+          owner: checkoutOwnerSchema.nullable(),
+        })
         .strict(),
       z.object({ status: z.literal("failed"), message: z.string() }).strict(),
     ]),

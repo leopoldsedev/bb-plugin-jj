@@ -533,8 +533,8 @@ describe("jj checkout provider", () => {
     expect(await locate({ kind: "edit", target: "@-" })).toEqual({ path: sandbox.repo, reuse: false });
   });
 
-  it("stays listed as needing setup, naming the fix, when another provider owns the checkout", async () => {
-    const { checkoutProvider, createContext } = await setup({
+  it("names the owner in the picker, the refusal and the control's state when another provider owns the checkout", async () => {
+    const { checkoutProvider, createContext, harness } = await setup({
       environments: {
         thr_old: environment({
           id: "env_stock",
@@ -551,13 +551,15 @@ describe("jj checkout provider", () => {
       projectCheckout: { path: sandbox.repo },
       gitRemote: null,
     });
-    expect(availability).toMatchObject({ status: "setup-required" });
-    const message = availability.status === "setup-required" ? availability.message : "";
-    expect(message).toContain("env_stock");
-    expect(message).toContain("bb environment archive-threads env_stock");
-    expect(message).toContain("bb environment delete env_stock");
-    expect(await checkoutProvider.validate!(validation(context, { kind: "current" }))).toMatchObject({
+    const message = "In use by Project checkout";
+    expect(availability).toEqual({ status: "setup-required", message });
+    expect(await checkoutProvider.validate!(validation(context, { kind: "current" }))).toEqual({
       action: "refuse",
+      message,
+    });
+    expect(await harness.callRpc("checkoutState", { projectId: PROJECT.id, hostId: HOST_ID })).toMatchObject({
+      status: "ready",
+      owner: { environmentId: "env_stock", label: "Project checkout" },
     });
   });
 
@@ -637,6 +639,7 @@ describe("jj checkout provider", () => {
     expect(await harness.callRpc("checkoutState", { projectId: PROJECT.id, hostId: HOST_ID })).toMatchObject({
       status: "ready",
       busy: true,
+      owner: null,
       workingCopy: { description: "checkout work", bookmarks: ["wip"] },
     });
   });

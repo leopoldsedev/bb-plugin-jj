@@ -29,6 +29,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { rpcContract, type Target, type TargetScope } from "../contracts";
 import { jjCheckoutInputsSchema, type JjCheckoutInputs } from "../inputs";
+import { CheckoutOwnerNotice } from "./checkout-owner";
 import { ChangeId, Description, shortIdText } from "./format";
 import { HintButton } from "./hint-button";
 import { filterTargets, firstTargetHighlight, TargetRows, targetLabel, useTargets } from "./target-list";
@@ -67,22 +68,20 @@ export function JjCheckoutInputsControl({ projectId, target, value, onChange }: 
   });
   const targetsQuery = useTargets(scope, open);
 
-  useEffect(() => {
-    if (value === null) onChange({ status: "ready", value: CURRENT_INPUTS });
-  }, [value, onChange]);
-
   const checkout = state.data?.status === "ready" ? state.data : null;
   const busy = checkout?.busy ?? false;
+  const owner = checkout?.owner ?? null;
 
+  const blockedReason =
+    owner !== null
+      ? `This checkout is in use by ${owner.label}.`
+      : busy && inputs.kind !== "current"
+        ? "Another thread is using this checkout, so @ cannot be moved now."
+        : null;
   const movingTarget = inputs.kind === "current" ? null : inputs.target;
   useEffect(() => {
-    if (inputs.kind === "current") return;
-    onChange(
-      busy
-        ? { status: "blocked", reason: "Another thread is using this checkout, so @ cannot be moved now." }
-        : { status: "ready", value: { kind: inputs.kind, target: inputs.target } },
-    );
-  }, [busy, inputs.kind, movingTarget, onChange]);
+    onChange(blockedReason === null ? { status: "ready", value: inputs } : { status: "blocked", reason: blockedReason });
+  }, [blockedReason, inputs.kind, movingTarget, onChange]);
 
   const allTargets = targetsQuery.data?.targets ?? [];
   const targetOptions = useMemo(() => filterTargets(allTargets, deferredQuery), [allTargets, deferredQuery]);
@@ -140,6 +139,8 @@ export function JjCheckoutInputsControl({ projectId, target, value, onChange }: 
         Edit
       </HintButton>
     );
+
+  if (owner !== null) return <CheckoutOwnerNotice owner={owner} onOpen={() => void state.refetch()} />;
 
   return (
     <Popover open={open} onOpenChange={updateOpen}>

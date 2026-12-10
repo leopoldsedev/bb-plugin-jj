@@ -69,7 +69,7 @@ Only one environment provider can own a directory, and the first thread that run
 
 - A new project has no environment until its first thread. Start that thread with jj checkout to give the checkout to it.
 - Once jj checkout owns the checkout, Project checkout is refused there ("This directory belongs to environment …; reuse that environment instead"). In a repository without `.git` this is also bb's default (Worktree needs git), so pass `--environment-provider jj-checkout` (or `--environment <env id>`) explicitly; `bb thread spawn` without it uses Project checkout and fails.
-- When Project checkout already owns the checkout, `bb environment providers --project <id> --machine <machine>` lists jj checkout as needing setup (the app's picker shows the same note) and names the environment; a thread started with it is refused. To switch, and only when the user asks: `bb environment archive-threads <env id>`, then `bb environment delete <env id>`, then start a thread with jj checkout. There is no automatic migration.
+- When Project checkout already owns the checkout, `bb environment providers --project <id> --machine <machine>` lists jj checkout as needing setup with `In use by Project checkout` (the app's picker shows the same note); a thread started with it is refused with that message. To switch, and only when the user asks: find the environment at the checkout's path with `bb environment list --project <id>`, then `bb environment archive-threads <env id>`, then `bb environment delete <env id>`, then start a thread with jj checkout. There is no automatic migration.
 
 ## Moving @ (any thread in a jj workspace)
 

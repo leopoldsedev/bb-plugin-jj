@@ -1,8 +1,8 @@
 import type { BbPluginApi, ExperimentalHostClient } from "@get-bb/plugin-sdk";
-import { hostContract, hostSignals, JJ_CHECKOUT_PROVIDER_ID, messageOf } from "./contracts";
+import { otherCheckoutOwner } from "./checkout-owner";
+import { hostContract, hostSignals, JJ_CHECKOUT_PROVIDER_ID, messageOf, type CheckoutOwner } from "./contracts";
 import { BUSY_MESSAGE, type JjThreadSupport } from "./server-jj";
 import { jjCheckoutInputsSchema } from "./inputs";
-import { environmentsAt } from "./workspace-threads";
 
 const MOVE_TIMEOUT_MS = 5 * 60 * 1000;
 
@@ -13,16 +13,8 @@ interface Dependencies {
 }
 
 export function registerJjCheckoutProvider(bb: BbPluginApi, { host, readSettings, support }: Dependencies): void {
-  async function foreignEnvironmentAt(hostId: string, path: string) {
-    const rows = await environmentsAt(bb.sdk, { hostId, path });
-    return (
-      rows.find((row) => row.environmentProviderId !== null && row.environmentProviderId !== JJ_CHECKOUT_PROVIDER_ID) ??
-      null
-    );
-  }
-
-  function ownedByMessage(environment: { id: string; environmentProviderId: string | null }): string {
-    return `This checkout already belongs to environment ${environment.id} (${environment.environmentProviderId}). To switch it to jj checkout, archive its threads with \`bb environment archive-threads ${environment.id}\`, then run \`bb environment delete ${environment.id}\`.`;
+  function inUseMessage({ label }: CheckoutOwner): string {
+    return `In use by ${label}`;
   }
 
   bb.experimental_environments.register({
@@ -49,14 +41,14 @@ export function registerJjCheckoutProvider(bb: BbPluginApi, { host, readSettings
       } catch (error) {
         return { status: "unavailable", message: `Could not check for jj on this machine: ${messageOf(error)}` };
       }
-      const foreign = await foreignEnvironmentAt(context.host.id, context.projectCheckout.path);
-      return foreign === null ? { status: "available" } : { status: "setup-required", message: ownedByMessage(foreign) };
+      const owner = await otherCheckoutOwner(bb.sdk, { hostId: context.host.id, path: context.projectCheckout.path });
+      return owner === null ? { status: "available" } : { status: "setup-required", message: inUseMessage(owner) };
     },
     async validate(context) {
-      const foreign = await foreignEnvironmentAt(context.host.id, context.projectCheckout.path);
-      if (foreign !== null) return { action: "refuse", message: ownedByMessage(foreign) };
-      if (context.inputs.kind === "current") return { action: "accept" };
       const location = { hostId: context.host.id, path: context.projectCheckout.path };
+      const owner = await otherCheckoutOwner(bb.sdk, location);
+      if (owner !== null) return { action: "refuse", message: inUseMessage(owner) };
+      if (context.inputs.kind === "current") return { action: "accept" };
       if (await support.otherLiveThreadUses(location, "")) return { action: "refuse", message: BUSY_MESSAGE };
       const { jjPath } = await readSettings();
       const target = await host.call(

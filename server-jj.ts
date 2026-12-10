@@ -5,6 +5,7 @@ import {
   type BbPluginApi,
   type ExperimentalHostClient,
 } from "@get-bb/plugin-sdk";
+import { otherCheckoutOwner } from "./checkout-owner";
 import {
   environmentTag,
   hostContract,
@@ -256,14 +257,15 @@ export function registerJjThreadSupport(bb: BbPluginApi, { host, readSettings }:
       try {
         const location = await scopeLocation({ kind: "project", projectId, hostId });
         const { jjPath } = await readSettings();
-        const [status, busy] = await Promise.all([
+        const [status, busy, owner] = await Promise.all([
           host.call("status", { jjPath, path: location.path }, { hostId: location.hostId, timeoutMs: READ_TIMEOUT_MS }),
           otherLiveThreadUses(location, ""),
+          otherCheckoutOwner(bb.sdk, location),
         ]);
         if (status.kind !== "jj") {
           return { status: "failed", message: "The project checkout is not inside a jj repository." } as const;
         }
-        return { status: "ready", workingCopy: status.workingCopy, busy } as const;
+        return { status: "ready", workingCopy: status.workingCopy, busy, owner } as const;
       } catch (error) {
         return { status: "failed", message: messageOf(error) } as const;
       }

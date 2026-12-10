@@ -36,14 +36,15 @@ Read this before starting your first thread in a project.
 
 bb lets only one environment type own a project's directory. Whichever of **Project checkout** or **jj checkout** the first thread in that directory uses, owns it from then on. jj workspace and Worktree threads run in their own directories and are not affected.
 
-The mistake is easy to make, and bb only tells you when you send the first message:
+The mistake is easy to make:
 
 - **jj checkout project, Project checkout chosen:** the picker offers Project checkout as usual. Sending fails with "This directory belongs to environment env_…; reuse that environment instead". `bb thread spawn` without `--environment-provider` uses Project checkout, so it fails the same way.
-- **Project checkout project, jj checkout chosen:** the picker shows jj checkout with a note that the checkout belongs to another environment and how to switch. Sending fails with the same explanation. bb caches the picker's status for up to 10 minutes, so right after the first thread the note may not show yet.
+- **Project checkout project, jj checkout chosen:** the picker marks jj checkout as "In use by Project checkout". If you pick it anyway, the control next to the picker explains how to switch, and the thread can't be sent. `bb thread spawn` fails with the same note. bb caches the picker's note for up to 10 minutes, so it may be missing right after the first thread or linger after you switch.
 
 To switch a project from one to the other, archive the threads of the current environment and delete it, then start a thread with the other option:
 
 ```sh
+bb environment list --project <project id>
 bb environment archive-threads <env id>
 bb environment delete <env id>
 ```
