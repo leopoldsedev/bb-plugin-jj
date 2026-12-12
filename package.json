@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-jj",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "Run bb threads in their own jj workspaces or in the project's jj checkout, with jj diff and commit graph tabs.",
   "license": "MIT",
