@@ -101,4 +101,6 @@ CI runs the same checks on every push.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except the plugin icon.
+
+The plugin icon (`assets/jj-birds.svg`) is a single-color adaptation of the [jj logo](https://github.com/jj-vcs/jj/blob/main/docs/images/jj-logo.svg), © 2025 by J. Jennings and adapted to SVG by Lucas Garron, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This plugin is not affiliated with the jj project.
